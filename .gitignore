@@ -14,3 +14,6 @@ build/
 .env.*
 .idea/
 *.swp
+
+# โฟลเดอร์เดโมอื่นในเครื่องเดียวกัน — ไม่ push ไป repo นี้
+ai-learn-lab/
