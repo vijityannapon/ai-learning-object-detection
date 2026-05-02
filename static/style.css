@@ -84,12 +84,77 @@ header p {
   padding: 2rem 1.25rem;
   text-align: center;
   color: var(--muted);
-  transition: border-color 0.2s, background 0.2s;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    box-shadow 0.2s;
+}
+
+.dropzone.has-file {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--accent-2) 55%, var(--border));
+  background: rgba(34, 197, 94, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.12);
 }
 
 .dropzone.drag {
   border-color: var(--accent-2);
   background: rgba(34, 197, 94, 0.06);
+}
+
+.dropzone .dz-thumb {
+  display: block;
+  margin: 0 auto 1rem;
+  width: auto;
+  max-width: min(280px, 100%);
+  max-height: 140px;
+  height: auto;
+  object-fit: contain;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+}
+
+.dropzone .dz-hint {
+  margin: 0 0 0.85rem;
+  line-height: 1.5;
+}
+
+.dropzone.has-file .dz-hint {
+  margin-bottom: 0.65rem;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.dropzone.has-file:not(.drag) .dz-hint br {
+  display: none;
+}
+
+.hint-en-muted {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.8125rem;
+  opacity: 0.88;
+}
+
+.dropzone:not(.has-file) .hint-en-muted {
+  display: inline;
+  margin-left: 0.35rem;
+}
+
+.dropzone .dz-meta {
+  margin: 0 0 0.85rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent-2) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-2) 28%, transparent);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.dropzone.has-file #pickBtn.pick {
+  display: none;
 }
 
 .dropzone button.pick {
@@ -107,6 +172,17 @@ header p {
 .dropzone button.pick .heading-en {
   font-weight: 600;
   opacity: 0.95;
+}
+
+.dropzone button.change-file .heading-en {
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.meta-en-note {
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 0.8125rem;
 }
 
 .toolbar {

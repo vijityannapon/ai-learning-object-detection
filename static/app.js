@@ -42,11 +42,72 @@ const scoreRange = document.getElementById("scoreRange");
 const scoreVal = document.getElementById("scoreVal");
 const maxBoxes = document.getElementById("maxBoxes");
 const maxVal = document.getElementById("maxVal");
+const dzThumb = /** @type {HTMLImageElement} */ (document.getElementById("dzThumb"));
+const dzHint = document.getElementById("dzHint");
+const dzMeta = document.getElementById("dzMeta");
+const changeFileBtn = document.getElementById("changeFileBtn");
 
 /** @type {ImageBitmap|null} */
 let bitmap = null;
 /** @type {import("@tensorflow-models/coco-ssd").ObjectDetection|null} */
 let model = null;
+/** @type {string|null} */
+let thumbPreviewUrl = null;
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function revokeThumbPreview() {
+  if (thumbPreviewUrl) {
+    URL.revokeObjectURL(thumbPreviewUrl);
+    thumbPreviewUrl = null;
+  }
+}
+
+function resetDropzoneVisual() {
+  revokeThumbPreview();
+  dropzone.classList.remove("has-file");
+  dzThumb.hidden = true;
+  dzThumb.removeAttribute("src");
+  dzThumb.alt = "";
+  dzMeta.hidden = true;
+  dzMeta.textContent = "";
+  changeFileBtn.hidden = true;
+  dzHint.innerHTML =
+    'วางไฟล์รูป (.jpg .png …) ที่นี่ <span lang="en" class="hint-en-muted">Drag & drop or browse</span>';
+}
+
+/**
+ * @param {File} file
+ * @param {number} w
+ * @param {number} h
+ */
+function showFileAttached(file, w, h) {
+  revokeThumbPreview();
+  thumbPreviewUrl = URL.createObjectURL(file);
+  dzThumb.src = thumbPreviewUrl;
+  dzThumb.alt = file.name || "";
+  dzThumb.hidden = false;
+  const kb = file.size / 1024;
+  const sizeStr =
+    kb < 1024
+      ? `${kb < 10 ? kb.toFixed(1) : Math.round(kb)} KB`
+      : `${(kb / 1024).toFixed(1)} MB`;
+  dzMeta.innerHTML =
+    `<span aria-hidden="true">✓</span> แนบแล้ว <span lang="en" class="meta-en-note">(Attached)</span> — ` +
+    `<strong>${escapeHtml(file.name)}</strong> · ${w}×${h}px` +
+    ` <span lang="en" class="meta-en-note">(${sizeStr})</span>`;
+  dzMeta.hidden = false;
+  dropzone.classList.add("has-file");
+  changeFileBtn.hidden = false;
+  dzHint.innerHTML =
+    'ลากรูปใหม่หรือกดเลือกรูปอื่นได้<br><span lang="en" class="hint-en-muted">Drop or use Change.</span>';
+}
 
 function setStatus(text, err = false) {
   statusEl.textContent = text;
@@ -61,6 +122,7 @@ maxBoxes.addEventListener("input", () => {
 });
 
 pickBtn.addEventListener("click", () => fileInput.click());
+changeFileBtn.addEventListener("click", () => fileInput.click());
 fileInput.addEventListener("change", () => {
   const f = fileInput.files?.[0];
   if (f) void loadImageFile(f);
@@ -89,6 +151,7 @@ async function loadImageFile(file) {
   bitmap = null;
   try {
     bitmap = await createImageBitmap(file);
+    showFileAttached(file, bitmap.width, bitmap.height);
     drawBaseline();
     if (model) {
       setStatus('พร้อม — กด "วิเคราะห์รูป"');
@@ -98,6 +161,8 @@ async function loadImageFile(file) {
     runBtn.disabled = !model;
   } catch (e) {
     console.error(e);
+    resetDropzoneVisual();
+    fileInput.value = "";
     setStatus("อ่านรูปไม่สำเร็จ — ลองไฟล์อื่น", true);
   }
 }
@@ -116,14 +181,6 @@ function drawBaseline() {
   canvas.height = nh;
   ctx.drawImage(bitmap, 0, 0, nw, nh);
   renderList([], { afterDetection: false });
-}
-
-function escapeHtml(s) {
-  return String(s)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 }
 
 function cocoNameShort(en) {

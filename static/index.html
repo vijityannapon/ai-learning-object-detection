@@ -33,10 +33,17 @@
         <h2>
           <span class="heading-th">อัปโหลดรูป</span><span class="heading-en" lang="en">&nbsp;(Upload image)</span>
         </h2>
-        <div class="dropzone" id="dropzone">
-          <p>วางไฟล์รูป (.jpg .png …) ที่นี่ หรือกดเลือก</p>
+        <div class="dropzone" id="dropzone" aria-label="โซนลากหรือเลือกรูปภาพ">
+          <img id="dzThumb" class="dz-thumb" alt="" width="140" height="140" hidden />
+          <p class="dz-hint" id="dzHint">
+            วางไฟล์รูป (.jpg .png …) ที่นี่ <span lang="en" class="hint-en-muted">Drag & drop or browse</span>
+          </p>
+          <p class="dz-meta" id="dzMeta" hidden></p>
           <button type="button" class="pick" id="pickBtn">
             เลือกรูป <span lang="en" class="heading-en">(Browse)</span>
+          </button>
+          <button type="button" class="change-file" id="changeFileBtn" hidden>
+            เลือกรูปอื่น <span lang="en" class="heading-en">(Change)</span>
           </button>
         </div>
         <input type="file" id="fileInput" class="visually-hidden" accept="image/*" />
