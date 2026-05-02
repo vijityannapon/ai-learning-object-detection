@@ -10,11 +10,11 @@
       href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&amp;family=Noto+Sans+Thai:wght@400;600&amp;display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./style.css?v=4" />
     <!-- TensorFlow.js + COCO-SSD (CDN) -->
     <script defer src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
-    <script defer src="./app.js"></script>
+    <script defer src="./app.js?v=4"></script>
   </head>
   <body>
     <main>
@@ -33,12 +33,13 @@
         <h2>
           <span class="heading-th">อัปโหลดรูป</span><span class="heading-en" lang="en">&nbsp;(Upload image)</span>
         </h2>
-        <div class="dropzone" id="dropzone" aria-label="โซนลากหรือเลือกรูปภาพ">
-          <img id="dzThumb" class="dz-thumb" alt="" width="140" height="140" hidden />
+        <div id="uploadOkBanner" class="upload-ok-banner" hidden role="status" aria-live="polite"></div>
+        <div class="dropzone" id="dropzone" aria-label="โซนลากหรือเลือกรูปภาพ" data-state="empty">
+          <img id="dzThumb" class="dz-thumb" alt="" hidden />
+          <p class="dz-meta" id="dzMeta" hidden></p>
           <p class="dz-hint" id="dzHint">
             วางไฟล์รูป (.jpg .png …) ที่นี่ <span lang="en" class="hint-en-muted">Drag & drop or browse</span>
           </p>
-          <p class="dz-meta" id="dzMeta" hidden></p>
           <button type="button" class="pick" id="pickBtn">
             เลือกรูป <span lang="en" class="heading-en">(Browse)</span>
           </button>
@@ -87,7 +88,7 @@
           <h2>
             <span class="heading-th">ภาพ + ผลการตรวจจับ</span><span class="heading-en" lang="en">&nbsp;(Preview)</span>
           </h2>
-          <div class="canvas-shell">
+          <div class="canvas-shell" id="previewAnchor">
             <canvas
               id="main"
               width="800"

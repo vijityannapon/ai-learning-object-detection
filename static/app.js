@@ -46,6 +46,8 @@ const dzThumb = /** @type {HTMLImageElement} */ (document.getElementById("dzThum
 const dzHint = document.getElementById("dzHint");
 const dzMeta = document.getElementById("dzMeta");
 const changeFileBtn = document.getElementById("changeFileBtn");
+const uploadOkBanner = document.getElementById("uploadOkBanner");
+const previewAnchor = document.getElementById("previewAnchor");
 
 /** @type {ImageBitmap|null} */
 let bitmap = null;
@@ -72,12 +74,17 @@ function revokeThumbPreview() {
 function resetDropzoneVisual() {
   revokeThumbPreview();
   dropzone.classList.remove("has-file");
-  dzThumb.hidden = true;
+  dropzone.dataset.state = "empty";
+  dzThumb.setAttribute("hidden", "");
   dzThumb.removeAttribute("src");
   dzThumb.alt = "";
-  dzMeta.hidden = true;
+  dzMeta.setAttribute("hidden", "");
   dzMeta.textContent = "";
-  changeFileBtn.hidden = true;
+  changeFileBtn.setAttribute("hidden", "");
+  if (uploadOkBanner) {
+    uploadOkBanner.setAttribute("hidden", "");
+    uploadOkBanner.innerHTML = "";
+  }
   dzHint.innerHTML =
     'วางไฟล์รูป (.jpg .png …) ที่นี่ <span lang="en" class="hint-en-muted">Drag & drop or browse</span>';
 }
@@ -92,7 +99,7 @@ function showFileAttached(file, w, h) {
   thumbPreviewUrl = URL.createObjectURL(file);
   dzThumb.src = thumbPreviewUrl;
   dzThumb.alt = file.name || "";
-  dzThumb.hidden = false;
+  dzThumb.removeAttribute("hidden");
   const kb = file.size / 1024;
   const sizeStr =
     kb < 1024
@@ -102,11 +109,19 @@ function showFileAttached(file, w, h) {
     `<span aria-hidden="true">✓</span> แนบแล้ว <span lang="en" class="meta-en-note">(Attached)</span> — ` +
     `<strong>${escapeHtml(file.name)}</strong> · ${w}×${h}px` +
     ` <span lang="en" class="meta-en-note">(${sizeStr})</span>`;
-  dzMeta.hidden = false;
+  dzMeta.removeAttribute("hidden");
   dropzone.classList.add("has-file");
-  changeFileBtn.hidden = false;
+  dropzone.dataset.state = "ready";
+  changeFileBtn.removeAttribute("hidden");
   dzHint.innerHTML =
     'ลากรูปใหม่หรือกดเลือกรูปอื่นได้<br><span lang="en" class="hint-en-muted">Drop or use Change.</span>';
+
+  if (uploadOkBanner) {
+    uploadOkBanner.innerHTML =
+      `โหลดรูป <strong>${escapeHtml(file.name)}</strong> แล้ว — ภาพเต็มแสดงในกล่อง <strong>«ภาพ + ผลการตรวจจับ»</strong> ด้านล่าง` +
+      `<span class="banner-en">Image loaded — see the Preview section below (page may scroll).</span>`;
+    uploadOkBanner.removeAttribute("hidden");
+  }
 }
 
 function setStatus(text, err = false) {
@@ -153,6 +168,9 @@ async function loadImageFile(file) {
     bitmap = await createImageBitmap(file);
     showFileAttached(file, bitmap.width, bitmap.height);
     drawBaseline();
+    queueMicrotask(() => {
+      previewAnchor?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
     if (model) {
       setStatus('พร้อม — กด "วิเคราะห์รูป"');
     } else {

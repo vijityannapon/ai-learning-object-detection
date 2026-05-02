@@ -78,6 +78,51 @@ header p {
   font-size: 0.9375rem;
 }
 
+.upload-ok-banner {
+  margin: -0.25rem 0 0.95rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--accent-2) 28%, transparent),
+    color-mix(in srgb, var(--accent-2) 14%, transparent)
+  );
+  border: 1px solid color-mix(in srgb, var(--accent-2) 40%, transparent);
+  animation: upload-banner-in 0.45s ease;
+}
+
+.upload-ok-banner .banner-en {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+@keyframes upload-banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes drop-flash {
+  0% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.35);
+  }
+  100% {
+    box-shadow: 0 0 0 8px rgba(34, 197, 94, 0);
+  }
+}
+
 .dropzone {
   border: 2px dashed color-mix(in srgb, var(--accent) 45%, var(--border));
   border-radius: 12px;
@@ -95,6 +140,7 @@ header p {
   border-color: color-mix(in srgb, var(--accent-2) 55%, var(--border));
   background: rgba(34, 197, 94, 0.05);
   box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.12);
+  animation: drop-flash 0.85s ease;
 }
 
 .dropzone.drag {
@@ -102,7 +148,7 @@ header p {
   background: rgba(34, 197, 94, 0.06);
 }
 
-.dropzone .dz-thumb {
+.dropzone .dz-thumb:not([hidden]) {
   display: block;
   margin: 0 auto 1rem;
   width: auto;
@@ -114,7 +160,6 @@ header p {
   border: 1px solid var(--border);
   background: color-mix(in srgb, var(--bg) 90%, transparent);
 }
-
 .dropzone .dz-hint {
   margin: 0 0 0.85rem;
   line-height: 1.5;
@@ -143,7 +188,7 @@ header p {
 }
 
 .dropzone .dz-meta {
-  margin: 0 0 0.85rem;
+  margin: 0 0 1rem;
   padding: 0.45rem 0.75rem;
   border-radius: 10px;
   background: color-mix(in srgb, var(--accent-2) 14%, transparent);
@@ -154,7 +199,23 @@ header p {
 }
 
 .dropzone.has-file #pickBtn.pick {
-  display: none;
+  display: none !important;
+}
+
+.dropzone.has-file button.change-file:not([hidden]) {
+  display: inline-block !important;
+  margin-top: 0.85rem;
+}
+
+.dropzone button.change-file {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.5rem 1rem;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .dropzone button.pick {
